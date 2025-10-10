@@ -6,11 +6,13 @@ const PDFGenerator = () => {
   const logo = '/logo.png';
   const firma = '/firma.png';
   
+  const [modo, setModo] = useState('millan'); // 'millan' o 'general'
   const [formData, setFormData] = useState({
     inm: '',
     servicio: '',
     fechaCotizacion: '',
     direccion: '',
+    cliente: '',
     items: [{ descripcion: '', valor: '' }]
   });
 
@@ -53,6 +55,7 @@ const PDFGenerator = () => {
     const printWindow = window.open('', '_blank');
     const total = calculateTotal();
     const inm = formData.inm || 'XXXX';
+    const clienteName = modo === 'millan' ? 'INMOBILIARIA MILLAN Y ASOCIADOS' : (formData.cliente || 'CLIENTE NO ESPECIFICADO');
     
     const itemsHTML = formData.items.map((item, index) => `
       <tr>
@@ -239,7 +242,7 @@ const PDFGenerator = () => {
           <div class="info-table">
             <div class="info-row">
               <div class="info-label">CLIENTE</div>
-              <div class="info-value">INMOBILIARIA MILLAN Y ASOCIADOS</div>
+              <div class="info-value">${clienteName}</div>
             </div>
             <div class="info-row">
               <div class="info-label">DIRECCION</div>
@@ -313,8 +316,53 @@ const PDFGenerator = () => {
           Generador de Cotizaciones Configas
         </h1>
 
+        {/* Selector de Modo */}
+        <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-gray-700">Modo de Cotización:</span>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setModo('millan')}
+                className={`px-6 py-2 rounded-lg font-medium transition-all ${
+                  modo === 'millan'
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-white text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Millán
+              </button>
+              <button
+                onClick={() => setModo('general')}
+                className={`px-6 py-2 rounded-lg font-medium transition-all ${
+                  modo === 'general'
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-white text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                General
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Formulario */}
         <div className="space-y-4 mb-6">
+          {/* Campo de Cliente (solo en modo general) */}
+          {modo === 'general' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nombre del Cliente *
+              </label>
+              <input
+                type="text"
+                value={formData.cliente}
+                onChange={(e) => handleInputChange('cliente', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Nombre completo del cliente"
+              />
+            </div>
+          )}
+
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">INM</label>
